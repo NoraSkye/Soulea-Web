@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Souléa | MBTI Fragrance</title>
+    <style>
+        :root {
+            --bg-color: #faf9f6;
+            --text-color: #333;
+            --primary: #c2a370;
+            --secondary: #e8dcc4;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+        header {
+            padding: 40px 20px;
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.2em;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+        header p {
+            margin: 5px 0 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        
+        .intro-text {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* Quiz Styles */
+        .category-title {
+            background-color: var(--bg-color);
+            padding: 10px 15px;
+            border-left: 5px solid var(--primary);
+            margin-top: 30px;
+            color: var(--primary);
+            font-size: 1.1em;
+            border-radius: 0 8px 8px 0;
+        }
+        .question-block {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question-block h4 {
+            margin-bottom: 15px;
+            color: #444;
+            font-size: 1.05em;
+        }
+        .option-label {
+            display: block;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: var(--bg-color);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95em;
+        }
+        .option-label:hover {
+            background-color: var(--secondary);
+        }
+        input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--primary);
+            transform: scale(1.2);
+        }
+        .submit-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+        .submit-btn {
+            padding: 15px 50px;
+            background-color: var(--primary);
+            color: #fff;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover {
+            background-color: #a68a5b;
+        }
+
+        /* Result Styles */
+        #result-section, #catalog-section {
+            display: none;
+            animation: fadeIn 0.5s;
+            text-align: center;
+        }
+        .product-name {
+            font-size: 2.2em;
+            margin: 15px 0;
+            color: var(--text-color);
+        }
+        .price {
+            font-size: 1.5em;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        .buy-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 15px 35px;
+            background-color: #25D366;
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 25px;
+            transition: background 0.3s;
+        }
+        .buy-btn:hover {
+            background-color: #128C7E;
+        }
+        
+        .secondary-btn {
+            padding: 12px 25px;
+            background-color: transparent;
+            color: #555;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        .secondary-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .error-msg {
+            color: #d9534f;
+            display: none;
+            margin-bottom: 20px;
+            font-weight: bold;
+            background: #fdf2f2;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        /* Catalog Grid Styles */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        .product-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 20px;
+            background: var(--bg-color);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border-color: var(--primary);
+        }
+        .catalog-buy-btn {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #25D366;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .catalog-buy-btn:hover {
+            background-color: #128C7E;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Souléa</h1>
+        <p>MBTI Fragrance Collection | Temukan Wangi Karaktermu</p>
+    </header>
+
+    <div class="container" id="quiz-section">
+        <div class="intro-text">
+            <h2>Detailed Personality Test</h2>
+            <p style="color: #666;">Jawab 20 pertanyaan di bawah ini secara jujur untuk menemukan rekomendasi parfum yang paling akurat dengan karaktermu.</p>
+        </div>
+        
+        <form id="mbti-form">
+            <h3 class="category-title">Bagian 1: Energi & Interaksi</h3>
+            <div class="question-block">
+                <h4>1. Akhir pekan yang paling ideal menurutmu adalah...</h4>
+                <label class="option-label"><input type="radio" name="q1" value="E"> Nongkrong santai di kafe, jalan-jalan, atau bertemu teman-teman.</label>
+                <label class="option-label"><input type="radio" name="q1" value="I"> Me-time di kamar, maraton film, main game, atau membaca buku.</label>
+            </div>
+            <div class="question-block">
+                <h4>2. Di lingkungan baru (seperti acara kampus atau kumpul komunitas)...</h4>
+                <label class="option-label"><input type="radio" name="q2" value="E"> Aku mudah berbaur dan sering memulai obrolan dengan orang baru.</label>
+                <label class="option-label"><input type="radio" name="q2" value="I"> Aku cenderung mengamati dulu dan menunggu diajak ngobrol.</label>
+            </div>
+            <div class="question-block">
+                <h4>3. Kalau lagi penat dan banyak pikiran...</h4>
+                <label class="option-label"><input type="radio" name="q3" value="E"> Aku butuh cerita ke orang lain biar perasaanku lega.</label>
+                <label class="option-label"><input type="radio" name="q3" value="I"> Aku butuh waktu sendirian untuk menenangkan pikiran.</label>
+            </div>
+            <div class="question-block">
+                <h4>4. Saat diskusi kelompok untuk tugas...</h4>
+                <label class="option-label"><input type="radio" name="q4" value="E"> Aku aktif berbicara dan melontarkan ide-ide secara langsung.</label>
+                <label class="option-label"><input type="radio" name="q4" value="I"> Aku lebih banyak menyimak, memproses info, lalu bicara seperlunya.</label>
+            </div>
+            <div class="question-block">
+                <h4>5. Setelah seharian beraktivitas di luar dengan banyak orang...</h4>
+                <label class="option-label"><input type="radio" name="q5" value="E"> Aku malah merasa makin berenergi dan bersemangat.</label>
+                <label class="option-label"><input type="radio" name="q5" value="I"> Baterai sosialku habis, aku butuh waktu sendiri untuk 'ngecas'.</label>
+            </div>
+
+            <h3 class="category-title">Bagian 2: Memproses Informasi</h3>
+            <div class="question-block">
+                <h4>6. Saat belajar materi atau *skill* baru...</h4>
+                <label class="option-label"><input type="radio" name="q6" value="S"> Aku suka praktik langsung dengan contoh yang konkret & nyata.</label>
+                <label class="option-label"><input type="radio" name="q6" value="N"> Aku suka memahami konsep dasar dan gambaran besarnya dulu.</label>
+            </div>
+            <div class="question-block">
+                <h4>7. Kalau sedang membahas sesuatu dengan teman...</h4>
+                <label class="option-label"><input type="radio" name="q7" value="S"> Aku lebih suka obrolan tentang fakta, tren, dan kejadian sehari-hari.</label>
+                <label class="option-label"><input type="radio" name="q7" value="N"> Aku lebih suka obrolan tentang ide, masa depan, dan hal-hal imajinatif.</label>
+            </div>
+            <div class="question-block">
+                <h4>8. Saat membaca instruksi atau manual...</h4>
+                <label class="option-label"><input type="radio" name="q8" value="S"> Aku membacanya detail langkah demi langkah agar tidak salah.</label>
+                <label class="option-label"><input type="radio" name="q8" value="N"> Aku cuma melihat sekilas poin utamanya, lalu langsung mencoba.</label>
+            </div>
+            <div class="question-block">
+                <h4>9. Menghadapi masalah atau tantangan baru...</h4>
+                <label class="option-label"><input type="radio" name="q9" value="S"> Aku pakai cara yang selama ini sudah terbukti berhasil dan aman.</label>
+                <label class="option-label"><input type="radio" name="q9" value="N"> Aku suka mencari inovasi dan cara-cara baru yang *out of the box*.</label>
+            </div>
+            <div class="question-block">
+                <h4>10. Secara umum, kamu lebih mengandalkan...</h4>
+                <label class="option-label"><input type="radio" name="q10" value="S"> Pengalaman masa lalu dan realita saat ini.</label>
+                <label class="option-label"><input type="radio" name="q10" value="N"> Firasat (*intuition*) dan kemungkinan di masa depan.</label>
+            </div>
+
+            <h3 class="category-title">Bagian 3: Pengambilan Keputusan</h3>
+            <div class="question-block">
+                <h4>11. Kalau ada teman curhat punya masalah...</h4>
+                <label class="option-label"><input type="radio" name="q11" value="T"> Aku refleks memberikan analisis logis dan solusi untuk masalahnya.</label>
+                <label class="option-label"><input type="radio" name="q11" value="F"> Aku fokus mendengarkan, memvalidasi perasaannya, dan memberi *support*.</label>
+            </div>
+            <div class="question-block">
+                <h4>12. Saat harus mengambil keputusan sulit...</h4>
+                <label class="option-label"><input type="radio" name="q12" value="T"> Aku bersikap objektif, memikirkan untung-rugi (*pro-kontra*).</label>
+                <label class="option-label"><input type="radio" name="q12" value="F"> Aku menggunakan kata hati dan memikirkan dampaknya bagi perasaan orang lain.</label>
+            </div>
+            <div class="question-block">
+                <h4>13. Jika mendapat kritik yang tajam dari dosen atau teman...</h4>
+                <label class="option-label"><input type="radio" name="q13" value="T"> Aku melihatnya secara logis sebagai bahan evaluasi agar lebih baik.</label>
+                <label class="option-label"><input type="radio" name="q13" value="F"> Aku terkadang merasa sedikit baper (*terbawa perasaan*) atau kepikiran.</label>
+            </div>
+            <div class="question-block">
+                <h4>14. Menurutmu, menjadi pemimpin yang baik itu harus...</h4>
+                <label class="option-label"><input type="radio" name="q14" value="T"> Tegas, adil, dan memastikan target atau tugas selesai dengan efisien.</label>
+                <label class="option-label"><input type="radio" name="q14" value="F"> Hangat, mengayomi, dan memastikan tim bekerja dengan nyaman & harmonis.</label>
+            </div>
+            <div class="question-block">
+                <h4>15. Pujian mana yang lebih membuatmu senang?</h4>
+                <label class="option-label"><input type="radio" name="q15" value="T"> "Kamu sangat pintar, kompeten, dan bisa diandalkan."</label>
+                <label class="option-label"><input type="radio" name="q15" value="F"> "Kamu orang yang sangat baik, peduli, dan pengertian."</label>
+            </div>
+
+            <h3 class="category-title">Bagian 4: Gaya Hidup & Rutinitas</h3>
+            <div class="question-block">
+                <h4>16. Dalam mengerjakan tugas kuliah atau *project*...</h4>
+                <label class="option-label"><input type="radio" name="q16" value="J"> Aku menyelesaikannya jauh sebelum *deadline* agar tenang.</label>
+                <label class="option-label"><input type="radio" name="q16" value="P"> Aku sering SKS (Sistem Kebut Semalam) karena ide biasanya muncul saat mepet.</label>
+            </div>
+            <div class="question-block">
+                <h4>17. Kalau berencana liburan...</h4>
+                <label class="option-label"><input type="radio" name="q17" value="J"> Aku bikin *itinerary* (jadwal) yang rapi mau ke mana saja dari pagi sampai malam.</label>
+                <label class="option-label"><input type="radio" name="q17" value="P"> Aku pergi saja dulu, tujuan bisa ditentukan nanti mengikuti *mood*.</label>
+            </div>
+            <div class="question-block">
+                <h4>18. Ruang kamar atau meja belajarmu biasanya...</h4>
+                <label class="option-label"><input type="radio" name="q18" value="J"> Rapi, terorganisir, dan semua barang ada di tempat semestinya.</label>
+                <label class="option-label"><input type="radio" name="q18" value="P"> Seringkali agak berantakan, tapi aku tahu persis letak barang-barangku.</label>
+            </div>
+            <div class="question-block">
+                <h4>19. Menyikapi aturan, jadwal, dan *deadline*...</h4>
+                <label class="option-label"><input type="radio" name="q19" value="J"> Sangat penting untuk ditaati agar hidup lebih teratur.</label>
+                <label class="option-label"><input type="radio" name="q19" value="P"> Lebih ke arah pedoman saja, masih bisa dinegosiasikan atau diubah.</label>
+            </div>
+            <div class="question-block">
+                <h4>20. Secara keseluruhan, kamu lebih nyaman hidup dengan...</h4>
+                <label class="option-label"><input type="radio" name="q20" value="J"> Rencana yang jelas, kepastian, dan rutinitas.</label>
+                <label class="option-label"><input type="radio" name="q20" value="P"> Kebebasan, hal-hal spontan, dan kejutan.</label>
+            </div>
+
+            <div class="submit-container">
+                <div id="error-msg" class="error-msg">⚠️ Masih ada pertanyaan yang belum dijawab. Tolong lengkapi semuanya ya!</div>
+                <button type="button" class="submit-btn" onclick="calculateMBTI()">Temukan Parfumku ✨</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="container" id="result-section">
+        <h3 id="mbti-title" style="color: var(--primary);">Hasil Tes: MBTI</h3>
+        <p id="fallback-msg" style="color: #666; font-style: italic; display: none;">*Kami mencarikan varian Souléa yang karakternya paling serumpun dengan tipe kepribadianmu.</p>
+        <p style="font-size: 1.1em; margin-bottom: 30px;">Aroma yang paling cocok untuk merepresentasikan dirimu adalah:</p>
+        
+        <h2 class="product-name" id="product-name">Product Name</h2>
+        <p id="product-desc" style="font-size: 1.1em; line-height: 1.6; color: #555;">Deskripsi parfum.</p>
+        <div class="price">Rp54.999 <span style="font-size: 0.5em; color: #666; font-weight: normal;">/ 100ml</span></div>
+        
+        <a href="#" id="wa-link" class="buy-btn" target="_blank">🛒 Beli via Chat Penjual</a>
+        
+        <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee;">
+            <button class="secondary-btn" onclick="showAllProducts()">🔍 Lihat Varian Lain</button>
+            <button class="secondary-btn" onclick="resetTes()">🔄 Ulangi Tes</button>
+        </div>
+    </div>
+
+    <div class="container" id="catalog-section">
+        <h2 style="color: var(--primary); text-align: center;">Katalog Lengkap Souléa</h2>
+        <p style="text-align: center; color: #666;">Eksplorasi seluruh varian aroma kepribadian kami.</p>
+        
+        <div class="product-grid" id="product-grid"></div>
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <button class="secondary-btn" onclick="backToResult()">⬅️ Kembali ke Hasil Tes</button>
+            <button class="secondary-btn" onclick="resetTes()">🔄 Mulai Tes Baru</button>
+        </div>
+    </div>
+
+    <script>
+        // Database Produk
+        const products = {
+            "INFP": { name: "Dream Muse 🌸", desc: "Aroma floral yang lembut dan menenangkan. Wanginya mewakili jiwamu yang idealis, artistik, dan penuh empati." },
+            "ENTJ": { name: "Power Move 🔥", desc: "Wangi bold, berkarisma, dan kuat. Dirancang khusus untuk memancarkan aura pemimpin dan ambisimu yang tinggi." },
+            "INTJ": { name: "Midnight Code 🖤", desc: "Aroma misterius dan elegan dengan hint woody. Mewakili pikiran analitismu yang tajam, strategis, dan visioner." },
+            "ENFP": { name: "Chaos Bloom 🎉", desc: "Wangi manis, segar, dan energik. Sangat merepresentasikan karaktermu yang ceria, bebas, dan selalu positif!" },
+            "ESFJ": { name: "Golden Bloom 🌷", desc: "Aroma hangat dan comforting. Cocok untuk karaktermu yang social butterfly dan selalu peduli pada sekitarmu." },
+            "ISTP": { name: "Cool Drift 🧊", desc: "Wangi fresh, clean, dan praktis. Sangat pas untuk si santai yang logis, taktis, dan selalu bisa diandalkan." }
+        };
+
+        const fallbackMap = {
+            "INTP": "INTJ", "ISFP": "INFP", "INFJ": "INFP", "ENFJ": "ENFP",
+            "ENTP": "ENTJ", "ESTJ": "ENTJ", "ESTP": "ISTP", "ISTJ": "INTJ",
+            "ISFJ": "ESFJ", "ESFP": "ENFP"
+        };
+
+        const waNumber = "6281234567890"; // GANTI DENGAN NOMOR WA-MU
+
+        function calculateMBTI() {
+            const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            let isComplete = true;
+
+            for (let i = 1; i <= 20; i++) {
+                const answer = document.querySelector(`input[name="q${i}"]:checked`);
+                if (answer) {
+                    scores[answer.value]++; 
+                } else {
+                    isComplete = false;
+                }
+            }
+
+            if (!isComplete) {
+                document.getElementById('error-msg').style.display = 'block';
+                return; 
+            }
+            document.getElementById('error-msg').style.display = 'none';
+
+            const letter1 = (scores.E > scores.I) ? "E" : "I";
+            const letter2 = (scores.S > scores.N) ? "S" : "N";
+            const letter3 = (scores.T > scores.F) ? "T" : "F";
+            const letter4 = (scores.J > scores.P) ? "J" : "P";
+
+            const rawMBTI = letter1 + letter2 + letter3 + letter4;
+            
+            let finalMBTI = rawMBTI;
+            let isFallback = false;
+
+            if (!products[rawMBTI]) {
+                finalMBTI = fallbackMap[rawMBTI]; 
+                isFallback = true;
+            }
+
+            showResult(rawMBTI, finalMBTI, isFallback);
+        }
+
+        function showResult(rawMBTI, finalMBTI, isFallback) {
+            const data = products[finalMBTI];
+            
+            document.getElementById('mbti-title').innerText = `Hasil Tes: ${rawMBTI}`;
+            document.getElementById('product-name').innerText = data.name;
+            document.getElementById('product-desc').innerText = data.desc;
+            
+            const fallbackEl = document.getElementById('fallback-msg');
+            if (isFallback) {
+                fallbackEl.style.display = 'block';
+            } else {
+                fallbackEl.style.display = 'none';
+            }
+            
+            const message = `Halo Admin Souléa! 👋\n\nSaya sudah ikut tes di website dan kepribadian saya adalah *${rawMBTI}*.\nSaya mau pesan parfum varian rekomendasi *${data.name}* (100ml / Rp54.999).\n\nApakah stoknya masih tersedia?`;
+            const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+            document.getElementById('wa-link').href = waUrl;
+
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('catalog-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+            window.scrollTo(0, 0); 
+        }
+
+        function showAllProducts() {
+            document.getElementById('result-section').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'none';
+            document.getElementById('catalog-section').style.display = 'block';
+
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = ''; // Bersihkan isi grid sebelumnya
+            
+            // Generate kartu produk satu per satu
+            for (const [mbti, data] of Object.entries(products)) {
+                const message = `Halo Admin Souléa! 👋\n\nSaya melihat katalog di website dan tertarik untuk membeli varian *${data.name}* (100ml / Rp54.999).\n\nApakah stoknya masih tersedia?`;
+                const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+                
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <div>
+                            <h3 style="margin:0 0 10px 0; color:var(--text-color); font-size:1.4em;">${data.name}</h3>
+                            <span style="font-size:0.8em; background:var(--secondary); padding:5px 10px; border-radius:15px; font-weight:bold; color: #555;">Karakter: ${mbti}</span>
+                            <p style="font-size: 0.95em; color:#555; margin-top: 15px; line-height: 1.5;">${data.desc}</p>
+                        </div>
+                        <div>
+                            <div style="font-weight:bold; color:var(--primary); font-size:1.2em; margin-top:10px;">Rp54.999</div>
+                            <a href="${waUrl}" class="catalog-buy-btn" target="_blank">🛒 Beli Varian Ini</a>
+                        </div>
+                    </div>
+                `;
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function backToResult() {
+            document.getElementById('catalog-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+
+        function resetTes() {
+            document.getElementById('mbti-form').reset();
+            document.getElementById('catalog-section').style.display = 'none';
+            document.getElementById('result-section').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'block';
+            document.getElementById('error-msg').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
